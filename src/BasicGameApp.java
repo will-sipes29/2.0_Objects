@@ -25,14 +25,11 @@ import javax.swing.JPanel;
 public class BasicGameApp implements Runnable {
 
    //Variable Definition Section
-   //Declare the variables used in the program 
-   //You can set their initial values too
    
    //Sets the width and height of the program window
 	final int WIDTH = 1200;
 	final int HEIGHT = 700;
 
-   //Declare the variables needed for the graphics
 	public JFrame frame;
 	public Canvas canvas;
     public JPanel panel;
@@ -40,52 +37,45 @@ public class BasicGameApp implements Runnable {
 	public BufferStrategy bufferStrategy;
 	public Image astroPic;
 	public Image blackHolePic;
+	public Image asteroidPic;
 
-   //Declare the objects used in the program
-   //These are things that are made up of more than one variable type
 	public Astronaut astro1;
 	public Astronaut astro2;
 	public Astronaut astro3;
 
-   // Main method definition
-   // This is the code that runs first and automatically
+	public Asteroid asteroid1;
+
 	public static void main(String[] args) {
 		BasicGameApp ex = new BasicGameApp();   //creates a new instance of the game
-		new Thread(ex).start();                 //creates a threads & starts up the code in the run( ) method  
+		new Thread(ex).start();                 //creates a thread & starts up the code in the run( ) method
 	}
 
 
-   // Constructor Method
-   // This has the same name as the class
-   // This section is the setup portion of the program
-   // Initialize your variables and construct your program objects here.
 	public BasicGameApp() {
       
       setUpGraphics();
-       
-      //variable and objects
-      //create (construct) the objects needed for the game and load up 
+
 		astroPic = Toolkit.getDefaultToolkit().getImage("astronaut.png"); //load the picture
-		blackHolePic = Toolkit.getDefaultToolkit().getImage("blackHole.jpg");
+		blackHolePic = Toolkit.getDefaultToolkit().getImage("blackHole.png");
+		asteroidPic = Toolkit.getDefaultToolkit().getImage("asteroid.png");
+
 		astro1 = new Astronaut(300,350);
 		astro2 = new Astronaut(900,350);
 		astro3 = new Astronaut((int)(Math.random()*1000)+100,(int)(Math.random()*500)+100);
+
 		astro2.dx = -10;
 		astro2.dy = (int)(Math.random()*10)+1;
 		astro3.dx = (int)(Math.random()*20)+1;
 		astro3.dy = (int)(Math.random()*20)+1;
-		System.out.println("astro3: dx = " + astro3.dx+ " dy = " + astro3.dy);
+
+		asteroid1 = new Asteroid(0,0);
 
 	}// BasicGameApp()
 
    
 //*******************************************************************************
-//User Method Section
-//
-// put your code to do things here.
 
-   // main thread
-   // this is the code that plays the game after you set things up
+   // plays the game
 	public void run() {
 
       //for the moment we will loop things forever.
@@ -103,6 +93,7 @@ public class BasicGameApp implements Runnable {
 		astro1.move();
 		astro2.move();
 		astro3.move();
+		asteroid1.move();
 		crash();
 	}
 
@@ -137,7 +128,6 @@ public class BasicGameApp implements Runnable {
 
    //Pauses or sleeps the computer for the amount specified in milliseconds
    public void pause(int time ){
-   		//sleep
 			try {
 				Thread.sleep(time);
 			} catch (InterruptedException e) {
@@ -175,8 +165,7 @@ public class BasicGameApp implements Runnable {
    
    }
 
-
-	//paints things on the screen using bufferStrategy
+	//paints things on the screen
 	private void render() {
 		Graphics2D g = (Graphics2D) bufferStrategy.getDrawGraphics();
 		g.clearRect(0, 0, WIDTH, HEIGHT);
@@ -195,7 +184,12 @@ public class BasicGameApp implements Runnable {
 
 		g.drawImage(astroPic, astro3.xpos, astro3.ypos, astro3.width, astro3.height, null);
 
-		//todo: end here
+		g.drawImage(asteroidPic, asteroid1.xpos, asteroid1.ypos, asteroid1.width, asteroid1.height, null);
+		g.drawRect(asteroid1.hitbox.x, asteroid1.hitbox.y, asteroid1.hitbox.width, asteroid1.hitbox.height);
+
+
+
+		// end here
 		g.dispose();
 
 		bufferStrategy.show();
