@@ -42,5 +42,15 @@ public class Asteroid {
         xpos = xpos + dx;
         ypos = ypos + dy;
         hitbox = new Rectangle(xpos, ypos, width, height);
+        wrap();
+    }
+
+    public void wrap(){
+        if (xpos > 1200){
+            xpos = -100;
+        }
+        if (ypos > 700){
+            ypos = -100;
+        }
     }
 }
